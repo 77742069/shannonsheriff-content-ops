@@ -8,6 +8,7 @@
 ![Agents](https://img.shields.io/badge/AI_agents-in_the_wild-7b61ff?style=for-the-badge)
 ![Onchain](https://img.shields.io/badge/onchain-Base-0052ff?style=for-the-badge)
 ![Built from](https://img.shields.io/badge/built_from-my_phone-111111?style=for-the-badge)
+[![Site Pulse](https://github.com/77742069/shannonsheriff-content-ops/actions/workflows/site-pulse.yml/badge.svg)](https://github.com/77742069/shannonsheriff-content-ops/actions/workflows/site-pulse.yml)
 
 </div>
 
@@ -91,7 +92,7 @@ flowchart LR
 
 - [ ] 🛰️ **Citation Radar.** Which AI prompts cite my sites, week over week
 - [ ] 📬 **Monday Report.** Search Console wins, delivered before coffee
-- [ ] 🩺 **Site Pulse.** A GitHub Action that checks every page on my sites
+- [x] 🩺 **Site Pulse.** A GitHub Action that checks every page on my sites
 - [ ] 📡 **Launch Ping.** Tells search engines the second new content ships
 
 ---

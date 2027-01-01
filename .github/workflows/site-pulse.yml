@@ -1,0 +1,82 @@
+# Site Pulse — a simple uptime check for my sites.
+#
+# What each part of this file does:
+# - The comments you are reading explain the workflow in plain English.
+# - "name" is the label that shows up on the Actions tab.
+# - "on" decides when the check runs: when I click "Run workflow",
+#   and automatically every day at 13:00 UTC (7 AM Central).
+# - "jobs" is the work itself. This job visits each site, follows
+#   redirects, and expects HTTP 200, which means the site is up.
+# - Each site gets a modest timeout and one retry, so a brief
+#   network blip does not fail the whole check.
+# - A browser-like User-Agent is sent because some sites block
+#   the default curl identity.
+# - The job prints a line per site, writes a small table to the
+#   run summary, and fails if any site is down.
+
+name: Site Pulse
+
+on:
+  # Lets me start a check by hand from the Actions tab.
+  workflow_dispatch:
+  # Runs every day at 13:00 UTC, which is 7 AM Central.
+  schedule:
+    - cron: "0 13 * * *"
+
+jobs:
+  check-sites:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check each site
+        run: |
+          # A normal browser identity, in case a site blocks curl.
+          USER_AGENT="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          TIMEOUT_SECONDS=15
+          FAILED=0
+
+          # Ask one site for its status code, following redirects.
+          check_once() {
+            local url="$1"
+            local code
+            code=$(curl -sS -L --max-time "$TIMEOUT_SECONDS" -A "$USER_AGENT" -o /dev/null -w "%{http_code}" "$url") || code="000"
+            echo "$code"
+          }
+
+          # Start the markdown table that will appear on the run summary.
+          {
+            echo "## Site Pulse"
+            echo ""
+            echo "| Site | Result |"
+            echo "| --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for url in \
+            https://shannonsheriff.com \
+            https://derbeth.com \
+            https://psyopcheck.com \
+            https://nftcreator.io
+          do
+            code=$(check_once "$url")
+
+            # One retry if the first try was not a clean 200.
+            if [ "$code" != "200" ]; then
+              sleep 2
+              code=$(check_once "$url")
+            fi
+
+            if [ "$code" = "200" ]; then
+              echo "✅ $url is up (200)"
+              echo "| $url | ✅ up (200) |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "❌ $url returned $code"
+              echo "| $url | ❌ returned $code |" >> "$GITHUB_STEP_SUMMARY"
+              FAILED=1
+            fi
+          done
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "One or more sites are down."
+            exit 1
+          fi
+
+          echo "All sites are up."
