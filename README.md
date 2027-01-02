@@ -9,6 +9,7 @@
 ![Onchain](https://img.shields.io/badge/onchain-Base-0052ff?style=for-the-badge)
 ![Built from](https://img.shields.io/badge/built_from-my_phone-111111?style=for-the-badge)
 [![Site Pulse](https://github.com/77742069/shannonsheriff-content-ops/actions/workflows/site-pulse.yml/badge.svg)](https://github.com/77742069/shannonsheriff-content-ops/actions/workflows/site-pulse.yml)
+[![Launch Ping](https://github.com/77742069/shannonsheriff-content-ops/actions/workflows/launch-ping.yml/badge.svg)](https://github.com/77742069/shannonsheriff-content-ops/actions/workflows/launch-ping.yml)
 
 </div>
 
@@ -93,7 +94,7 @@ flowchart LR
 - [ ] 🛰️ **Citation Radar.** Which AI prompts cite my sites, week over week
 - [ ] 📬 **Monday Report.** Search Console wins, delivered before coffee
 - [x] 🩺 **Site Pulse.** A GitHub Action that checks every page on my sites
-- [ ] 📡 **Launch Ping.** Tells search engines the second new content ships
+- [x] 📡 **Launch Ping.** A GitHub Action that logs how many URLs each sitemap lists
 
 ---
 
