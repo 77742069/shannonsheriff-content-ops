@@ -3,7 +3,8 @@
 # What each part of this file does:
 # - The comments you are reading explain the workflow in plain English.
 # - "name" is the label that shows up on the Actions tab.
-# - "on" decides when this runs: only when I click "Run workflow".
+# - "on" decides when this runs: when I click "Run workflow",
+#   and automatically every Monday at 13:00 UTC (7 AM Central).
 # - "permissions" lets the job commit the log back to this repo.
 # - "jobs" is the work itself. This job fetches each site's sitemap,
 #   counts the <loc> entries, and appends one CSV row per site.
@@ -13,12 +14,17 @@
 #   a browser-like User-Agent is sent because some sites block curl.
 # - The job prints a line per site, writes a small table to the
 #   run summary, then commits logs/sitemaps.csv if anything changed.
+# - Before pushing, the job rebases onto the latest branch tip so a
+#   scheduled run still lands if main moved while the counts ran.
 
 name: Launch Ping
 
 on:
   # Lets me start a ping by hand from the Actions tab.
   workflow_dispatch:
+  # Runs every Monday at 13:00 UTC, which is 7 AM Central.
+  schedule:
+    - cron: "0 13 * * 1"
 
 permissions:
   contents: write
@@ -84,4 +90,8 @@ jobs:
             exit 0
           fi
           git commit -m "Log sitemap URL counts"
-          git push
+          # Scheduled runs check out a snapshot of the branch. Rebase
+          # onto the latest tip so the push still lands if main moved.
+          branch="${GITHUB_REF_NAME}"
+          git pull --rebase origin "$branch"
+          git push origin "HEAD:${branch}"

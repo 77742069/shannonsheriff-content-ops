@@ -94,7 +94,7 @@ flowchart LR
 - [ ] 🛰️ **Citation Radar.** Which AI prompts cite my sites, week over week
 - [ ] 📬 **Monday Report.** Search Console wins, delivered before coffee
 - [x] 🩺 **Site Pulse.** A GitHub Action that checks every page on my sites
-- [x] 📡 **Launch Ping.** A GitHub Action that logs how many URLs each sitemap lists
+- [x] 📡 **Launch Ping.** A weekly GitHub Action that logs how many URLs each sitemap lists
 
 ---
 
