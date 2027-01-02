@@ -1,0 +1,87 @@
+# Launch Ping — log how many URLs each sitemap lists.
+#
+# What each part of this file does:
+# - The comments you are reading explain the workflow in plain English.
+# - "name" is the label that shows up on the Actions tab.
+# - "on" decides when this runs: only when I click "Run workflow".
+# - "permissions" lets the job commit the log back to this repo.
+# - "jobs" is the work itself. This job fetches each site's sitemap,
+#   counts the <loc> entries, and appends one CSV row per site.
+# - A missing sitemap (nftcreator.io has none today) is recorded as
+#   "missing" and does not fail the run.
+# - Each site gets a 20 second timeout, redirects are followed, and
+#   a browser-like User-Agent is sent because some sites block curl.
+# - The job prints a line per site, writes a small table to the
+#   run summary, then commits logs/sitemaps.csv if anything changed.
+
+name: Launch Ping
+
+on:
+  # Lets me start a ping by hand from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  log-sitemaps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Count sitemap URLs and add a log line
+        run: |
+          # A normal browser identity, in case a site blocks curl.
+          USER_AGENT="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          TIMEOUT_SECONDS=20
+
+          mkdir -p logs
+          if [ ! -f logs/sitemaps.csv ]; then
+            echo "date,site,url_count" > logs/sitemaps.csv
+          fi
+
+          DATE=$(date -u +%Y-%m-%d)
+
+          # Start the markdown table that will appear on the run summary.
+          {
+            echo "## Launch Ping"
+            echo ""
+            echo "| Site | URL count |"
+            echo "| --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for site in \
+            shannonsheriff.com \
+            derbeth.com \
+            psyopcheck.com \
+            nftcreator.io
+          do
+            tmp=$(mktemp)
+            # Follow redirects. A failed fetch is treated as a missing sitemap.
+            if curl -sS -L --max-time "$TIMEOUT_SECONDS" -A "$USER_AGENT" -o "$tmp" "https://${site}/sitemap.xml"; then
+              if grep -q "<loc>" "$tmp"; then
+                count=$(grep -o "<loc>" "$tmp" | wc -l | tr -d ' ')
+              else
+                count="missing"
+              fi
+            else
+              count="missing"
+            fi
+            rm -f "$tmp"
+
+            echo "${DATE},${site},${count}" >> logs/sitemaps.csv
+            echo "$site: $count"
+            echo "| $site | $count |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Commit the log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add logs/sitemaps.csv
+          if git diff --staged --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -m "Log sitemap URL counts"
+          git push
